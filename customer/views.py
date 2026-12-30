@@ -17,7 +17,7 @@ class Registration(APIView):
     def post(self,request):
         serializer=RegSerializer(data=request.data)
         if serializer.is_valid():
-            password=request.data['password']
+            password=serializer.validated_data.pop('password')
             email=request.data['email']
             if User.objects.filter(username=email).exists():
                 return Response({'error':'This Email is Already Exists'},status=status.HTTP_400_BAD_REQUEST)

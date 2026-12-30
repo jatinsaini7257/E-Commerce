@@ -26,7 +26,7 @@ class Login(APIView):
                 return Response({"error": "Invalid username or password"}, status=status.HTTP_401_UNAUTHORIZED)
             elif user.check_password(password):
                 token, created=Token.objects.get_or_create(user=user)
-                return Response({'message':'User Loged-In','token':token.key})
+                return Response({'message':'User Logged-In','token':token.key})
             return Response({'error':'Enter Valid Password'},status=status.HTTP_401_UNAUTHORIZED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
@@ -53,8 +53,10 @@ class ChangePassword(APIView):
     def post(self,request):
            userid=request.user.id
            user=User.objects.filter(id=userid).first()
-           old_password=request.data['oldpassword']
-           new_password=request.data['password']
+           old_password=request.data.get('oldpassword')
+           new_password=request.data.get('password')
+           if not old_password or not new_password:
+              return Response({'error': 'oldpassword and password are required'}, status=status.HTTP_400_BAD_REQUEST)
            if not user.check_password(old_password):
               return Response({"error": "Old password is wrong"}, status=status.HTTP_400_BAD_REQUEST)   
            if user.check_password(new_password):

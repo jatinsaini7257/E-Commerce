@@ -21,8 +21,8 @@ class Create(APIView):
         serializer=CreateSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(user=user)
-            return Response({'sucess':'Product Listed'},status=status.HTTP_201_CREATED)
-        return Response(serializer.errors)
+            return Response({'success':'Product Listed'},status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 @extend_schema(
     tags=['Update Product'],
@@ -33,13 +33,12 @@ class Update(APIView):
     authentication_classes=[TokenAuthentication]
     permission_classes=[IsAdminUser]
     def post(self,request,pk):
-        id=request.user.id
-        products=Product.objects.filter(user=id)
-        product=get_object_or_404(Product,id=pk)
+        Id=request.user.id
+        product=get_object_or_404(Product,id=pk,user=Id)
         serializer=UpdateSerializer(product,data=request.data,partial=True)
         if serializer.is_valid():
             serializer.save()
-            return Response({'sucess':'Product Updated'},status=status.HTTP_200_OK)
+            return Response({'success':'Product Updated'},status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
 @extend_schema(
@@ -82,7 +81,7 @@ class Delete(APIView):
         product=Product.objects.filter(user=id, id=pk).first()
         if product is not None:
            product.delete()
-           return Response('Product Deleted',status=status.HTTP_200_OK)
+           return Response({'success':'Product Deleted'},status=status.HTTP_200_OK)
         return Response({"error": "Product Not Found"}, status=status.HTTP_404_NOT_FOUND)
 
 @extend_schema(
@@ -98,7 +97,7 @@ class Review(APIView):
             serializer=ReviewSerializer(product,data=request.data,partial=True)
             if serializer.is_valid():
                 serializer.save()
-                return Response('Your Review is Saved',status=status.HTTP_200_OK)
+                return Response({'message':'Your Review is Saved'},status=status.HTTP_200_OK)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         

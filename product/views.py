@@ -35,7 +35,7 @@ class Update(APIView):
     def post(self,request,pk):
         id=request.user.id
         products=Product.objects.filter(user=id)
-        product=get_object_or_404(id=pk)
+        product=get_object_or_404(Product,id=pk)
         serializer=UpdateSerializer(product,data=request.data,partial=True)
         if serializer.is_valid():
             serializer.save()
@@ -55,7 +55,7 @@ class GetById(APIView):
         if product is None:
             return Response({'error':'Product Not Found'},status=status.HTTP_404_NOT_FOUND)
         serializer=GetSerializer(product)
-        return Response(serializer.data,status=status.HTTP_302_FOUND)
+        return Response(serializer.data,status=status.HTTP_200_OK)
 
 @extend_schema(
     tags=['All Product'],
@@ -68,7 +68,7 @@ class GetProducts(APIView):
     def get(self,request):
         products=Product.objects.all()
         serializer=GetSerializer(products, many=True)
-        return Response(serializer.data,status=status.HTTP_302_FOUND)
+        return Response(serializer.data,status=status.HTTP_200_OK)
 
 @extend_schema(
     tags=['Delete Product'],
@@ -94,7 +94,7 @@ class Review(APIView):
         authentication_classes=[TokenAuthentication]
         permission_classes=[AllowAny]
         def post(self,request,pk):
-            product=get_object_or_404(id=pk)
+            product=get_object_or_404(Product,id=pk)
             serializer=ReviewSerializer(product,data=request.data,partial=True)
             if serializer.is_valid():
                 serializer.save()

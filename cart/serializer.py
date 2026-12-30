@@ -9,4 +9,4 @@ class GetSerializer(serializers.ModelSerializer):
 class UpdateSerializer(serializers.ModelSerializer):
     class Meta():
         model=Cart_item
-        fields='__all__'
+        fields=['add_to','quantity']

@@ -4,4 +4,4 @@ from .models import Profile
 class RegSerializer(serializers.ModelSerializer):
     class Meta():
         model=Profile
-        fields=['name','email','mobile']
+        fields=['name','email','mobile','password']

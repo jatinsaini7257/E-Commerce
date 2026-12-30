@@ -48,7 +48,7 @@ class GetCart(APIView):
     permission_classes = [IsAuthenticated]
     def get(self,request):
         user=request.user
-        data=Cart_item.objects.filter(cart=user, add_to=True)
+        data=Cart_item.objects.filter(cart__user=request.user, add_to=True)
         serializers=GetSerializer(data, many=True)
         return Response(serializers.data,status=status.HTTP_302_FOUND)
 
@@ -62,8 +62,7 @@ class UpdateCart(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
     def post(self,request,pk):
-        user=request.user
-        data=Cart_item.objects.filter(cart=user, id=pk).first()
+        data=Cart_item.objects.filter(cart__user=request.user, id=pk).first()
         serializers=UpdateSerializer(data,request.data,partial=True)
         if serializers.is_valid():
             serializers.save()

@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from . serializers import RegSerializer
 from django.contrib.auth.models import User
+from rest_framework.permissions import AllowAny
 from drf_spectacular.utils import extend_schema
 
 @extend_schema(
@@ -11,19 +12,22 @@ from drf_spectacular.utils import extend_schema
     summary='Make a customer account',
     request=RegSerializer
 )
-class Registraion(APIView):
+class Registration(APIView):
+    permission_classes=[AllowAny]
     def post(self,request):
-       
-        serialzer=RegSerializer(data=request.data)
-        if serialzer.is_valid():
+        serializer=RegSerializer(data=request.data)
+        if serializer.is_valid():
             password=request.data['password']
             email=request.data['email']
-            user=User.objects.create_user(
+            if User.objects.filter(username=email).exists():
+                return Response({'error':'This Email is Already Exists'},status=status.HTTP_400_BAD_REQUEST)
+            else:
+               user=User.objects.create_user(
                 username=email,
                 password=password
-            )
-            serialzer.save(user=user)
-            return Response('user create successfully',status=200)
-        return Response(serialzer.errors)
+                )
+               serializer.save(user=user)
+               return Response('user create successfully',status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
 # Create your views here.

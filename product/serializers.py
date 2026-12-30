@@ -9,7 +9,7 @@ class CreateSerializer(serializers.ModelSerializer):
 class UpdateSerializer(serializers.ModelSerializer):
     class Meta():
         model=Product
-        fields='__all__'
+        fields=['name','description','price']
 
 
 class GetSerializer(serializers.ModelSerializer):

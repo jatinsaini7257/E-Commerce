@@ -1,7 +1,7 @@
 from django.urls import path
-from .views import Registraion
+from .views import Registration
 
 urlpatterns = [
-    path('customer/create/',Registraion.as_view()),
+    path('customer/create/',Registration.as_view()),
     
 ]

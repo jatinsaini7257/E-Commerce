@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from rest_framework.response import Response
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated , AllowAny, IsAdminUser
@@ -6,6 +6,7 @@ from . serializers import CreateSerializer, UpdateSerializer, ReviewSerializer ,
 from rest_framework.views import APIView
 from .models import Product
 from drf_spectacular.utils import extend_schema
+from rest_framework import status
 
 @extend_schema(
     tags=['Create Product'],
@@ -17,11 +18,10 @@ class Create(APIView):
     permission_classes=[IsAdminUser] 
     def post(self,request):
         user=request.user
-        print(user)
         serializer=CreateSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(user=user)
-            return Response('Product Listed')
+            return Response({'sucess':'Product Listed'},status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
 
 @extend_schema(
@@ -35,12 +35,12 @@ class Update(APIView):
     def post(self,request,pk):
         id=request.user.id
         products=Product.objects.filter(user=id)
-        product=products.filter(id=pk).first()
+        product=get_object_or_404(id=pk)
         serializer=UpdateSerializer(product,data=request.data,partial=True)
         if serializer.is_valid():
             serializer.save()
-            return Response('Product Updated')
-        return Response(serializer.errors)
+            return Response({'sucess':'Product Updated'},status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
 @extend_schema(
     tags=['Get Product'],
@@ -52,8 +52,10 @@ class GetById(APIView):
     permission_classes=[IsAuthenticated]
     def get(self,request,pk):
         product=Product.objects.filter(id=pk).first()
+        if product is None:
+            return Response({'error':'Product Not Found'},status=status.HTTP_404_NOT_FOUND)
         serializer=GetSerializer(product)
-        return Response(serializer.data)
+        return Response(serializer.data,status=status.HTTP_302_FOUND)
 
 @extend_schema(
     tags=['All Product'],
@@ -66,21 +68,22 @@ class GetProducts(APIView):
     def get(self,request):
         products=Product.objects.all()
         serializer=GetSerializer(products, many=True)
-        return Response(serializer.data)
+        return Response(serializer.data,status=status.HTTP_302_FOUND)
 
 @extend_schema(
     tags=['Delete Product'],
     summary='Delete Your Product',
 )
 class Delete(APIView):
-    authentication_classes=[IsAdminUser]
-    permission_classes=[IsAuthenticated]
-    def get(self,request,pk):
+    authentication_classes=[TokenAuthentication]
+    permission_classes=[IsAdminUser]
+    def delete(self,request,pk):
         id=request.user.id
-        products=Product.objects.filter(user=id)
-        product=products.filter(id=pk).first()
-        product.delete()
-        return Response('Product Deleted')
+        product=Product.objects.filter(user=id, id=pk).first()
+        if product is not None:
+           product.delete()
+           return Response('Product Deleted',status=status.HTTP_200_OK)
+        return Response({"error": "Product Not Found"}, status=status.HTTP_404_NOT_FOUND)
 
 @extend_schema(
     tags=['Review Product'],
@@ -91,11 +94,11 @@ class Review(APIView):
         authentication_classes=[TokenAuthentication]
         permission_classes=[AllowAny]
         def post(self,request,pk):
-            product=Product.objects.filter(id=pk).first()
+            product=get_object_or_404(id=pk)
             serializer=ReviewSerializer(product,data=request.data,partial=True)
             if serializer.is_valid():
                 serializer.save()
-                return Response('Your Review is Saved')
-            return Response(serializer.errors)
+                return Response('Your Review is Saved',status=status.HTTP_200_OK)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         

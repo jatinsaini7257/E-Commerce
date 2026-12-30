@@ -29,7 +29,7 @@ class CreateCart(APIView):
         quantity=request.data.get('quantity',1)
         add=request.data.get('add_to')
         if add is not True:
-            return Response({'message':'if You want to add product in cart add_to must be True'},status=status.HTTP_406_NOT_ACCEPTABLE)
+            return Response({'message':'if You want to add product in cart add_to must be True'},status=status.HTTP_400_BAD_REQUEST)
         product_id = request.data.get('product')
         product = Product.objects.filter(id=product_id).first()
         if product is None:
@@ -50,7 +50,7 @@ class GetCart(APIView):
         user=request.user
         data=Cart_item.objects.filter(cart__user=request.user, add_to=True)
         serializers=GetSerializer(data, many=True)
-        return Response(serializers.data,status=status.HTTP_302_FOUND)
+        return Response(serializers.data,status=status.HTTP_200_OK)
 
 
 @extend_schema(
@@ -63,6 +63,8 @@ class UpdateCart(APIView):
     permission_classes = [IsAuthenticated]
     def post(self,request,pk):
         data=Cart_item.objects.filter(cart__user=request.user, id=pk).first()
+        if data is None:
+            return Response({'error': 'Cart item not found'}, status=status.HTTP_404_NOT_FOUND)
         serializers=UpdateSerializer(data,request.data,partial=True)
         if serializers.is_valid():
             serializers.save()
